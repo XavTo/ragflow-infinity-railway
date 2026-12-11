@@ -1,10 +1,34 @@
-# RAGFlow 1.1.0 avec Infinity — installation neuve
+# Deploy RAGFlow 1.1.0 with Infinity on Railway
 
-Sources officielles au commit 43ee1ef65c11b15f6979c7a487fed7cc47a3da98. Sept services CPU, un volume neuf par service, aucune donnée initiale. Les sept images de base sont verrouillées par tag et par digest du registre, vérifié pour Linux amd64. Le contrôle au démarrage attend jusqu’à cinq minutes que les six ports privés acceptent les connexions. Le démarrage métier est ensuite à vérifier dans les journaux.
+Self-host **RAGFlow 1.1.0** with **Infinity 0.7.5** for PDF search and chat with source citations. The Railway template starts a fresh CPU-based deployment with seven services, seven persistent volumes, and generated credentials. Infinity handles full-text and vector search. Bring a chat model and an embedding model.
+
+[Railway Marketplace listing](https://railway.com/deploy/ragflow-110-with-infinity) · [Guide en français](#installer-ragflow-avec-infinity-sur-railway)
 
 ## Deploy on Railway
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/ragflow-110-with-infinity?utm_medium=integration&utm_source=button&utm_campaign=ragflow-infinity)
+
+1. Deploy into a new Railway project and wait for `ragflow` to pass `/api/v1/system/ping`.
+2. Connect privately with [Railway SSH port forwarding](#accès-et-vérifications-du-projet) and create the first user. If you need a public web interface, expose only port 80 on `ragflow`. The admin API stays private and self-registration defaults to disabled.
+3. Configure chat and embedding models, import [`recette.pdf`](recette.pdf) into a dataset, and run parsing. Connect a chat to that dataset and ask for the Verveine test code. The expected answer is `VERVEINE-417`, with a citation to the PDF.
+
+### Stack and compatibility
+
+| Service | Purpose |
+| --- | --- |
+| RAGFlow 1.1.0 | Web UI, PDF parsing, ingestion, and retrieval-augmented chat |
+| Infinity 0.7.5 | Persistent full-text and vector index on Linux x86-64-v3 |
+| MySQL | Application metadata |
+| Silo | S3-compatible document storage configured as the `minio` service |
+| Kvrocks | Redis-compatible cache |
+| NATS JetStream | Ingestion messaging |
+| ClickHouse | Analytics |
+
+The seven base images are pinned by digest. The [Railway smoke test](#recette-fonctionnelle-et-persistance) verified startup, PDF indexing, a cited answer, and document retrieval after restart. Indexing and model costs depend on the workload and provider.
+
+## Installer RAGFlow avec Infinity sur Railway
+
+Sources officielles au commit [`43ee1ef65c11`](https://github.com/infiniflow/ragflow/commit/43ee1ef65c11b15f6979c7a487fed7cc47a3da98). Les sept images de base sont verrouillées par tag et par digest pour Linux amd64. Le démarrage attend jusqu’à cinq minutes que les six ports privés acceptent les connexions.
 
 Le template déploie une installation neuve avec des secrets et des volumes dédiés. Ajoutez vos modèles de chat et d’embeddings dans l’interface RAGFlow. Connectez-vous par tunnel SSH, ou ajoutez un domaine HTTPS au seul service `ragflow` sur le port 80. Gardez les bases, le stockage, le cache et l’API d’administration privés.
 
