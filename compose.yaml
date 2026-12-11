@@ -1,0 +1,116 @@
+name: ragflow110fresh
+services:
+  mysql:
+    build: ./mysql
+    volumes:
+    - mysql_data:/var/lib/mysql
+    restart: on-failure:10
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    environment:
+      MYSQL_DATABASE: rag_flow
+      MYSQL_USER: ragflow
+      MYSQL_PASSWORD: ${SQL:?run init-env.sh}
+      MYSQL_ROOT_PASSWORD: ${ROOT:?run init-env.sh}
+  minio:
+    build: ./minio
+    volumes:
+    - minio_data:/data
+    restart: on-failure:10
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    environment:
+      MINIO_ROOT_USER: ragflow
+      MINIO_ROOT_PASSWORD: ${S3:?run init-env.sh}
+  kvrocks:
+    build: ./kvrocks
+    volumes:
+    - kvrocks_data:/var/lib/kvrocks
+    restart: on-failure:10
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    environment:
+      REDIS_PASSWORD: ${KV:?run init-env.sh}
+  nats:
+    build: ./nats
+    volumes:
+    - nats_data:/data
+    restart: on-failure:10
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+  infinity:
+    build: ./infinity
+    volumes:
+    - infinity_data:/var/infinity
+    restart: on-failure:10
+    ulimits:
+      nofile:
+        soft: 500000
+        hard: 500000
+  clickhouse:
+    build: ./clickhouse
+    volumes:
+    - clickhouse_data:/var/lib/clickhouse
+    restart: on-failure:10
+    ulimits:
+      nofile:
+        soft: 655350
+        hard: 655350
+    environment:
+      CLICKHOUSE_USER: ragflow
+      CLICKHOUSE_PASSWORD: ${CH:?run init-env.sh}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: '1'
+  ragflow:
+    build: ./ragflow
+    volumes:
+    - ragflow_data:/ragflow/logs
+    restart: on-failure:10
+    ports:
+    - 127.0.0.1:18110:80
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1/api/v1/system/ping"]
+      interval: 10s
+      timeout: 3s
+      start_period: 5m
+      retries: 12
+    environment:
+      MYSQL_HOST: mysql
+      MINIO_HOST: minio
+      KVROCKS_HOST: kvrocks
+      NATS_HOST: nats
+      INFINITY_HOST: infinity
+      CLICKHOUSE_HOST: clickhouse
+      MYSQL_USER: ragflow
+      MYSQL_PASSWORD: ${SQL:?run init-env.sh}
+      MINIO_USER: ragflow
+      MINIO_PASSWORD: ${S3:?run init-env.sh}
+      REDIS_PASSWORD: ${KV:?run init-env.sh}
+      CLICKHOUSE_PASSWORD: ${CH:?run init-env.sh}
+      RAGFLOW_SECRET_KEY: ${SIGN:?run init-env.sh}
+      ADMIN_DEFAULT_PASSWORD: ${ADMIN:?run init-env.sh}
+      RAGFLOW_CONNECTOR_KEY: ${CONNECTOR:?run init-env.sh}
+      DOC_ENGINE: infinity
+      RAGFLOW_HOST: 127.0.0.1
+      PORT: "80"
+      DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
+      DB_TYPE: mysql
+      ENABLE_REGISTER: '0'
+      RAGFLOW_INGESTOR_CONCURRENT_WORKERS: '1'
+      RAGFLOW_INGESTOR_PAGE_CONCURRENCY: '2'
+      TZ: UTC
+volumes:
+  mysql_data: {}
+  minio_data: {}
+  kvrocks_data: {}
+  nats_data: {}
+  infinity_data: {}
+  clickhouse_data: {}
+  ragflow_data: {}

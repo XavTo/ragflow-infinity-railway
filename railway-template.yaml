@@ -1,0 +1,76 @@
+services:
+  mysql:
+    build: ./mysql
+    volumes:
+    - mysql_data:/var/lib/mysql
+    environment:
+      MYSQL_DATABASE: rag_flow
+      MYSQL_USER: ragflow
+      MYSQL_PASSWORD: ${{secret(64, "abcdef0123456789")}}
+      MYSQL_ROOT_PASSWORD: ${{secret(64, "abcdef0123456789")}}
+  minio:
+    build: ./minio
+    volumes:
+    - minio_data:/data
+    environment:
+      MINIO_ROOT_USER: ragflow
+      MINIO_ROOT_PASSWORD: ${{secret(64, "abcdef0123456789")}}
+  kvrocks:
+    build: ./kvrocks
+    volumes:
+    - kvrocks_data:/var/lib/kvrocks
+    environment:
+      REDIS_PASSWORD: ${{secret(64, "abcdef0123456789")}}
+  nats:
+    build: ./nats
+    volumes:
+    - nats_data:/data
+  infinity:
+    build: ./infinity
+    volumes:
+    - infinity_data:/var/infinity
+  clickhouse:
+    build: ./clickhouse
+    volumes:
+    - clickhouse_data:/var/lib/clickhouse
+    environment:
+      CLICKHOUSE_USER: ragflow
+      CLICKHOUSE_PASSWORD: ${{secret(64, "abcdef0123456789")}}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: '1'
+  ragflow:
+    build: ./ragflow
+    volumes:
+    - ragflow_data:/ragflow/logs
+    environment:
+      MYSQL_HOST: ${{mysql.RAILWAY_PRIVATE_DOMAIN}}
+      MINIO_HOST: ${{minio.RAILWAY_PRIVATE_DOMAIN}}
+      KVROCKS_HOST: ${{kvrocks.RAILWAY_PRIVATE_DOMAIN}}
+      NATS_HOST: ${{nats.RAILWAY_PRIVATE_DOMAIN}}
+      INFINITY_HOST: ${{infinity.RAILWAY_PRIVATE_DOMAIN}}
+      CLICKHOUSE_HOST: ${{clickhouse.RAILWAY_PRIVATE_DOMAIN}}
+      MYSQL_USER: ragflow
+      MYSQL_PASSWORD: ${{mysql.MYSQL_PASSWORD}}
+      MINIO_USER: ragflow
+      MINIO_PASSWORD: ${{minio.MINIO_ROOT_PASSWORD}}
+      REDIS_PASSWORD: ${{kvrocks.REDIS_PASSWORD}}
+      CLICKHOUSE_PASSWORD: ${{clickhouse.CLICKHOUSE_PASSWORD}}
+      RAGFLOW_SECRET_KEY: ${{secret(64, "abcdef0123456789")}}
+      ADMIN_DEFAULT_PASSWORD: ${{secret(64, "abcdef0123456789")}}
+      RAGFLOW_CONNECTOR_KEY: ${{secret(43, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/")}}=
+      DOC_ENGINE: infinity
+      RAGFLOW_HOST: 127.0.0.1
+      PORT: "80"
+      DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
+      DB_TYPE: mysql
+      ENABLE_REGISTER: '0'
+      RAGFLOW_INGESTOR_CONCURRENT_WORKERS: '1'
+      RAGFLOW_INGESTOR_PAGE_CONCURRENCY: '2'
+      TZ: UTC
+volumes:
+  mysql_data: {}
+  minio_data: {}
+  kvrocks_data: {}
+  nats_data: {}
+  infinity_data: {}
+  clickhouse_data: {}
+  ragflow_data: {}
