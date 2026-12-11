@@ -4,7 +4,7 @@ Sources officielles au commit 43ee1ef65c11b15f6979c7a487fed7cc47a3da98. Sept ser
 
 ## Deploy on Railway
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/nGocRa?utm_medium=integration&utm_source=button&utm_campaign=ragflow-infinity)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/ragflow-110-with-infinity?utm_medium=integration&utm_source=button&utm_campaign=ragflow-infinity)
 
 Le template déploie une installation neuve avec des secrets et des volumes dédiés. Ajoutez vos modèles de chat et d’embeddings dans l’interface RAGFlow. Connectez-vous par tunnel SSH, ou ajoutez un domaine HTTPS au seul service `ragflow` sur le port 80. Gardez les bases, le stockage, le cache et l’API d’administration privés.
 
