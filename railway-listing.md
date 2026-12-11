@@ -14,6 +14,8 @@ Deploy the seven services into a fresh Railway project. Railway generates unique
 
 ## Dependencies for RAGFlow 1.1.0 with Infinity Hosting
 
+### Deployment Dependencies
+
 - Infinity 0.7.5 (x64-v3) for document indexes, full-text search, and vector retrieval.
 - MySQL for application metadata, S3-compatible object storage for documents, Kvrocks for cache, NATS for messaging, and ClickHouse for analytics.
 - A chat model and an embedding model from a supported provider or a compatible endpoint you operate separately. Model usage can incur separate charges.
