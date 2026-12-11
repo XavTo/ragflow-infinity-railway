@@ -1,6 +1,8 @@
 # Deploy and Host RAGFlow 1.1.0 with Infinity on Railway
 
-Deploy **RAGFlow 1.1.0 with Infinity 0.7.5 on Railway** to build a searchable PDF knowledge base and chat with documents. RAGFlow parses your files and cites the source passages in answers. Infinity provides full-text and vector search on x86-64 CPUs. The template creates a fresh project with seven services, seven persistent volumes, and generated credentials. Bring a chat model and an embedding model.
+To **deploy RAGFlow on Railway**, select **Deploy Now**, create a new project, and wait for the RAGFlow health check. Connect to the web UI, add a chat model and an embedding model, and upload a PDF to a dataset. Once indexing finishes, ask a question in a chat linked to that dataset and open the source citation.
+
+This template runs **RAGFlow 1.1.0** and **Infinity 0.7.5** for full-text search and vector retrieval. Railway provisions seven services and seven persistent volumes, generates credentials for each install, and connects the dependencies over its private network.
 
 ## About Hosting RAGFlow 1.1.0 with Infinity
 
@@ -28,7 +30,7 @@ This template is for new installations. Start with one short PDF to verify parsi
 
 Railway provisions the application, search engine, and storage together. Private service discovery, generated credentials, persistent volumes, and a web health check are configured from the first deployment.
 
-## First PDF with citations
+## How to deploy RAGFlow on Railway and cite your first PDF
 
 1. Select **Deploy Now** and create a fresh Railway project. Wait for the `ragflow` service health check at `/api/v1/system/ping`.
 2. Connect to the web UI through Railway SSH port forwarding. Follow the setup guide to create the first user over the private connection. Serve the web UI over HTTPS by adding a domain to `ragflow` on port 80 when needed.
@@ -36,6 +38,14 @@ Railway provisions the application, search engine, and storage together. Private
 4. Open a chat linked to that dataset, ask a question answered by the PDF, and open the citation to verify the passage.
 
 The Railway smoke test started all seven services, indexed the bundled synthetic PDF in Infinity, produced an answer with a citation to that PDF, and retrieved the same document after the services restarted. Use the sample PDF and expected answer in the [public setup and test guide](https://github.com/XavTo/ragflow-infinity-railway).
+
+## Troubleshooting a RAGFlow deployment on Railway
+
+| Symptom | What to check |
+| --- | --- |
+| RAGFlow is still starting | Wait for the six dependencies and check the `ragflow` deployment logs for a dependency timeout. The web health check is `/api/v1/system/ping`. |
+| The web interface has no public URL | Open it over an SSH tunnel, or generate a Railway domain for the `ragflow` service on port `80` when you want browser access over HTTPS. |
+| A chat cannot find the test PDF | Check that parsing finished, the dataset has text chunks, the chat is linked to that dataset, and retrieval uses the embedding model used to index it. |
 
 ## Frequently asked questions
 
@@ -50,3 +60,7 @@ The included services run on CPU. Supply an embedding model for indexing and ret
 ### What persists after restart?
 
 Separate volumes hold uploaded files, the Infinity index, MySQL metadata, ClickHouse data, the cache, the message queue, and RAGFlow logs. Preserve the volumes and generated keys across redeployments. Use a separate project with empty volumes for a fresh installation.
+
+### How much does it cost to run RAGFlow on Railway?
+
+Budget for the Railway plan and actual resource usage across the seven services. CPU, memory, volumes, and network egress contribute to the bill. Model usage can be billed separately by your chat and embedding providers. Check [Railway pricing](https://docs.railway.com/pricing) and measure a representative document workload before sizing the deployment.

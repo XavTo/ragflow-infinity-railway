@@ -1,10 +1,10 @@
-# Deploy RAGFlow 1.1.0 with Infinity on Railway
+# Deploy RAGFlow on Railway
 
 Self-host **RAGFlow 1.1.0** with **Infinity 0.7.5** for PDF search and chat with source citations. The Railway template starts a fresh CPU-based deployment with seven services, seven persistent volumes, and generated credentials. Infinity handles full-text and vector search. Bring a chat model and an embedding model.
 
-[Railway Marketplace listing](https://railway.com/deploy/ragflow-110-with-infinity) · [Guide en français](#installer-ragflow-avec-infinity-sur-railway)
+[Railway Marketplace listing](https://railway.com/deploy/ragflow-110-with-infinity) · [Guide en français](#installer-ragflow-sur-railway)
 
-## Deploy on Railway
+## Quick start
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/ragflow-110-with-infinity?utm_medium=integration&utm_source=button&utm_campaign=ragflow-infinity)
 
@@ -26,7 +26,7 @@ Self-host **RAGFlow 1.1.0** with **Infinity 0.7.5** for PDF search and chat with
 
 The seven base images are pinned by digest. The [Railway smoke test](#recette-fonctionnelle-et-persistance) verified startup, PDF indexing, a cited answer, and document retrieval after restart. Indexing and model costs depend on the workload and provider.
 
-## Installer RAGFlow avec Infinity sur Railway
+## Installer RAGFlow sur Railway
 
 Sources officielles au commit [`43ee1ef65c11`](https://github.com/infiniflow/ragflow/commit/43ee1ef65c11b15f6979c7a487fed7cc47a3da98). Les sept images de base sont verrouillées par tag et par digest pour Linux amd64. Le démarrage attend jusqu’à cinq minutes que les six ports privés acceptent les connexions.
 
